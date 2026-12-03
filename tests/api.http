@@ -1,0 +1,29 @@
+GET http://localhost:8000
+
+###
+POST http://localhost:8000/api/v1/users/
+Content-Type: application/json
+
+{
+    "email": "john_doe@test.com",
+    "username": "john_doe",
+    "password": "johnny",
+    "full_name": "John Doe"
+}
+
+
+###
+GET http://localhost:8000/api/v1/users/1dcc4505-21be-47fb-adaa-e0838a81a6ef
+
+
+###
+PUT http://localhost:8000/api/v1/users/ab0d5745-edee-4779-aebb-5f91586f0cf8
+Content-Type: application/json
+
+{
+    "full_name": "Kevin E"
+}
+
+
+###
+DELETE http://localhost:8000/api/v1/users/3b507bc9-4e77-4dae-9a75-8fd538e682c0
