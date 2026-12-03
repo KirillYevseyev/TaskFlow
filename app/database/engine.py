@@ -1,12 +1,12 @@
 from sqlmodel import SQLModel, Session, create_engine
-from ..core.config import DATABASE_URL
+from ..core.config import DATABASE_URL, DATABASE_ECHO_ENABLED
 
 
 if DATABASE_URL == "":
     raise NotImplementedError("DATABASE_URL needs to be set")
 
 
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(DATABASE_URL, echo=DATABASE_ECHO_ENABLED)
 
 
 def init_db():
