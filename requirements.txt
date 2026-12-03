@@ -9,3 +9,4 @@ email-validator
 passlib
 bcrypt
 python-decouple
+pydantic[email]
