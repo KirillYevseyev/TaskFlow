@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+from .routers.user_router import router as user_router
 from .database.engine import init_db
 
 
@@ -10,10 +11,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    lifespan=lifespan,
     title="TaskFlow API",
     description="REST API for project and task management",
     version="1.0.0"
 )
+app.include_router(user_router, prefix="/api/v1/users")
 
 
 @app.get("/")

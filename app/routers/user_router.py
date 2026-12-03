@@ -1,0 +1,73 @@
+from fastapi import APIRouter, HTTPException, status, Depends
+from sqlmodel import Session, select
+from ..models.user import UserModel, CreateUserModel, UpdateUserModel
+from ..core.security import get_password_hash, verify_password
+from ..database.engine import get_session
+
+
+router = APIRouter()
+
+
+@router.get("/{user_id}", response_model=UserModel)
+def get_user(user_id: str, session: Session = Depends(get_session)):
+    query = select(UserModel).where(UserModel.id == user_id)
+    result = session.exec(query).first()
+
+    if not result:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    return result
+
+
+@router.post("/", response_model=UserModel)
+def create_user(payload: CreateUserModel, session: Session = Depends(get_session)):
+    user_data = payload.model_dump()
+    user_data["hashed_password"] = get_password_hash(user_data["password"])
+    obj = UserModel.model_validate(user_data)
+
+    session.add(obj)
+    session.commit()
+    session.refresh(obj)
+
+    return obj
+
+
+@router.put("/{user_id}", response_model=UserModel)
+def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depends(get_session)):
+    query = select(UserModel).where(UserModel.id == user_id)
+    obj = session.exec(query).first()
+
+    if not obj:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    user_data = payload.model_dump()
+
+    if user_data["password"]:
+        user_data["hashed_password"] = get_password_hash(user_data["password"])
+        user_data.pop("password", None)
+
+    # print(user_data)
+
+    for k, v in user_data.items():
+        if v is not None:
+            setattr(obj, k, v)
+
+    session.add(obj)
+    session.commit()
+    session.refresh(obj)
+
+    return obj
+
+
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_id: str, session: Session = Depends(get_session)):
+    query = select(UserModel).where(UserModel.id == user_id)
+    obj = session.exec(query).first()
+
+    if not obj:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    session.delete(obj)
+    session.commit()
+
+    return

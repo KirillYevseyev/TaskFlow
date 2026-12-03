@@ -4,4 +4,8 @@ sqlmodel
 psycopg[binary]
 alembic
 pydantic-settings
+pyjwt
+email-validator
+passlib
+bcrypt
 python-decouple
