@@ -8,4 +8,4 @@ def get_utc_now() -> datetime:
         datetime: текущее время в формате datetime для зоны UTC
     """
     
-    return datetime.now(tz=timezone.utc).replace(tzinfo=timezone.utc)
+    return datetime.now(tz=timezone.utc)
