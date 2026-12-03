@@ -1,5 +1,6 @@
 from sqlmodel import SQLModel, Session, create_engine
 from typing import Generator
+from ..models import user
 from ..core.config import DATABASE_URL, DATABASE_ECHO_ENABLED
 
 
