@@ -19,9 +19,9 @@ class UserModel(SQLModel, table=True):
         unique=True,
         nullable=False
     )
-    hashed_password: str = Field(nullable=False)
-    full_name: Optional[str] = Field(nullable=True)
-    is_active: bool = Field(default=True)
+    hashed_password: str
+    full_name: str | None = None
+    is_active: bool = True
     created_at: datetime = Field(
         default_factory=get_utc_now,
         sa_type=DateTime(timezone=True),
@@ -38,10 +38,10 @@ class CreateUserModel(SQLModel):
         unique=True,
         nullable=False
     )
-    password: str = Field(nullable=False)
-    full_name: Optional[str] = Field(nullable=True)
+    password: str | None
+    full_name: str | None = None
 
 
 class UpdateUserModel(SQLModel):
-    password: Optional[str] = Field(nullable=False, default=None)
-    full_name: Optional[str] = Field(nullable=True, default=None)
+    password: str | None = None
+    full_name: str | None = None
