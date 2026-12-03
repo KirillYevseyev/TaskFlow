@@ -1,7 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Optional
-from sqlmodel import SQLModel, Field, Column, UUID, DateTime
+from sqlmodel import SQLModel, Field, DateTime
 from pydantic import EmailStr
 from ..core.datetime_utils import get_utc_now
 

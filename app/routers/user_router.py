@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
 from ..models.user import UserModel, CreateUserModel, UpdateUserModel
-from ..core.security import get_password_hash, verify_password
+from ..core.security import get_password_hash
 from ..database.engine import get_session
 
 
