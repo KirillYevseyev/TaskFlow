@@ -1,4 +1,12 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from .database.engine import init_db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
 
 
 app = FastAPI(

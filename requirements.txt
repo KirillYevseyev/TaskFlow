@@ -4,3 +4,4 @@ sqlmodel
 psycopg[binary]
 alembic
 pydantic-settings
+python-decouple
