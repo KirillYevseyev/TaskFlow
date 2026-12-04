@@ -7,7 +7,7 @@ from ..core.datetime_utils import get_utc_now
 
 
 class UserModel(SQLModel, table=True):
-    __tablename__ = "User"
+    __tablename__ = "users"
 
     id: uuid.UUID = Field(
         primary_key=True,
