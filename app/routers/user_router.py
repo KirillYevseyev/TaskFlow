@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
 from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
@@ -9,7 +10,7 @@ router = APIRouter()
 
 
 @router.get("/{user_id}", response_model=UserReadModel)
-def get_user(user_id: str, session: Session = Depends(get_session)):
+def get_user(user_id: UUID, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     result = session.exec(query).first()
 
@@ -33,7 +34,7 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
 
 
 @router.patch("/{user_id}", response_model=UserReadModel)
-def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depends(get_session)):
+def update_user(user_id: UUID, payload: UpdateUserModel, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()
 
@@ -58,7 +59,7 @@ def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depen
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: str, session: Session = Depends(get_session)):
+def delete_user(user_id: UUID, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()
 
