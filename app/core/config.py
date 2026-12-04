@@ -1,5 +1,25 @@
-from decouple import config as decouple_config
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
 
 
-DATABASE_URL = decouple_config("DATABASE_URL", default="")
-DATABASE_ECHO_ENABLED = decouple_config("DATABASE_ECHO_ENABLED", default=False, cast=bool)
+class ConfigBase(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+
+
+class DatabaseConfig(ConfigBase):
+    model_config = SettingsConfigDict(env_prefix="DATABASE_")
+
+    url: str
+    echo_enabled: bool
+
+
+class Config(BaseSettings):
+    db: DatabaseConfig = Field(default_factory=DatabaseConfig)
+
+    @classmethod
+    def load(cls) -> "Config":
+        return cls()

@@ -1,14 +1,12 @@
 from sqlmodel import SQLModel, Session, create_engine
 from typing import Iterator
 from ..models import user
-from ..core.config import DATABASE_URL, DATABASE_ECHO_ENABLED
+from ..core.config import Config
 
 
-if DATABASE_URL == "":
-    raise NotImplementedError("DATABASE_URL needs to be set")
+config = Config.load()
 
-
-engine = create_engine(DATABASE_URL, echo=DATABASE_ECHO_ENABLED)
+engine = create_engine(config.db.url, echo=config.db.echo_enabled)
 
 
 def init_db():
