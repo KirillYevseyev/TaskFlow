@@ -1,4 +1,5 @@
 from uuid import UUID
+from typing import List
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
 from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
@@ -18,6 +19,18 @@ def get_user(user_id: UUID, session: Session = Depends(get_session)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
 
     return result
+
+
+@router.get("/", response_model=List[UserReadModel])
+def get_all_users(limit: int | None = None, session: Session = Depends(get_session)):
+    query = select(UserModel).order_by(UserModel.created_at)
+
+    if limit:
+        query = query.limit(limit)
+
+    results = session.exec(query).all()
+
+    return results
 
 
 @router.post("/", response_model=UserReadModel)
