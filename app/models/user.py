@@ -34,7 +34,7 @@ class UserModel(SQLModel, table=True):
 class CreateUserModel(SQLModel):
     email: EmailStr
     username: str
-    password: str | None
+    password: str
     full_name: str | None = None
 
 
