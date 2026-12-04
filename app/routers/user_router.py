@@ -46,7 +46,7 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
         session.refresh(obj)
     except IntegrityError as e:        
         session.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="User or email already exists")
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Email or username already exists")
 
     return obj
 
