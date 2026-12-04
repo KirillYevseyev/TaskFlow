@@ -2,6 +2,7 @@ from uuid import UUID
 from typing import List
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
+from sqlalchemy.exc import IntegrityError
 from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
 from ..core.security import get_password_hash
 from ..database.engine import get_session
@@ -39,9 +40,14 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
     user_data["hashed_password"] = get_password_hash(user_data["password"])
     obj = UserModel.model_validate(user_data)
 
-    session.add(obj)
-    session.commit()
-    session.refresh(obj)
+    try:
+        session.add(obj)
+        session.commit()
+        session.refresh(obj)
+    except IntegrityError as e:
+        print(e)
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=e.orig.args[0])
 
     return obj
 
