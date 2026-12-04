@@ -1,6 +1,5 @@
-from sqlmodel import SQLModel, Session, create_engine
+from sqlmodel import Session, create_engine
 from typing import Iterator
-from ..models import user
 from ..core.config import Config
 
 
