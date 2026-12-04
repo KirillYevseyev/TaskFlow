@@ -1,6 +1,6 @@
 from uuid import UUID
 from typing import List
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Query
 from sqlmodel import Session, select
 from sqlalchemy.exc import IntegrityError
 from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
@@ -23,15 +23,10 @@ def get_user(user_id: UUID, session: Session = Depends(get_session)):
 
 
 @router.get("/", response_model=List[UserReadModel])
-def get_all_users(limit: int | None = None, session: Session = Depends(get_session)):
+def get_all_users(limit: int | None = Query(default=None, gt=0), session: Session = Depends(get_session)):
     query = select(UserModel).order_by(UserModel.created_at)
 
-    if limit:
-        if limit <= 0:
-            raise HTTPException(
-                status.HTTP_416_RANGE_NOT_SATISFIABLE, 
-                detail="Limit parameter can not be zero or negative"
-            )
+    if limit:        
         query = query.limit(limit)
 
     results = session.exec(query).all()
