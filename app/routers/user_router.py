@@ -40,13 +40,11 @@ def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depen
     if not obj:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    user_data = payload.model_dump()
+    user_data = payload.model_dump(exclude_unset=True)
 
-    if user_data["password"]:
+    if "password" in user_data and user_data["password"]:
         user_data["hashed_password"] = get_password_hash(user_data["password"])
         user_data.pop("password", None)
-
-    # print(user_data)
 
     for k, v in user_data.items():
         if v is not None:
