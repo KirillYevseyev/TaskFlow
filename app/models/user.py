@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlmodel import SQLModel, Field, DateTime
+from sqlmodel import SQLModel, Field, DateTime, AutoString
 from pydantic import EmailStr
 from ..core.datetime_utils import get_utc_now
 
@@ -11,7 +11,8 @@ class UserModel(SQLModel, table=True):
         default_factory=uuid.uuid4,
         # sa_type=Column(UUID, unique=True)
     )
-    email: EmailStr = Field(
+    email: str = Field(
+        sa_type=AutoString,
         unique=True,
         nullable=False
     )
@@ -30,14 +31,8 @@ class UserModel(SQLModel, table=True):
 
 
 class CreateUserModel(SQLModel):
-    email: EmailStr = Field(
-        unique=True,
-        nullable=False
-    )
-    username: str = Field(
-        unique=True,
-        nullable=False
-    )
+    email: EmailStr
+    username: str
     password: str | None
     full_name: str | None = None
 
