@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel, Session, create_engine
-from typing import Generator
+from typing import Iterator
 from ..models import user
 from ..core.config import DATABASE_URL, DATABASE_ECHO_ENABLED
 
@@ -15,6 +15,6 @@ def init_db():
     SQLModel.metadata.create_all(engine)
 
 
-def get_session() -> Generator[Session]:
+def get_session() -> Iterator[Session]:
     with Session(engine) as session:
         yield session
