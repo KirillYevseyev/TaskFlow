@@ -34,12 +34,12 @@ class UserModel(SQLModel, table=True):
 class CreateUserModel(SQLModel):
     email: EmailStr
     username: str
-    password: str
+    password: str = Field(min_length=6, max_length=18)
     full_name: str | None = None
 
 
 class UpdateUserModel(SQLModel):
-    password: str | None = None
+    password: str | None = Field(default=None, min_length=6, max_length=18)
     full_name: str | None = None
 
 
