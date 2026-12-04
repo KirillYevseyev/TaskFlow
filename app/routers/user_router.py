@@ -32,7 +32,7 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
     return obj
 
 
-@router.put("/{user_id}", response_model=UserModel)
+@router.patch("/{user_id}", response_model=UserModel)
 def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()
