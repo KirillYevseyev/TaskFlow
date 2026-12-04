@@ -39,7 +39,7 @@ def get_all_users(limit: int | None = None, session: Session = Depends(get_sessi
     return results
 
 
-@router.post("/", response_model=UserReadModel)
+@router.post("/", response_model=UserReadModel, status_code=status.HTTP_201_CREATED)
 def create_user(payload: CreateUserModel, session: Session = Depends(get_session)):
     user_data = payload.model_dump()
     user_data["hashed_password"] = get_password_hash(user_data["password"])
