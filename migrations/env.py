@@ -7,15 +7,15 @@ from sqlmodel import SQLModel
 from alembic import context
 from app.models.user import UserModel
 
-from pathlib import Path
+from app.core.config import Config as AppConfig
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-DB_URL = "postgresql+psycopg://taskflow_admin:qwerty@localhost:5432/taskflow"
+app_config = AppConfig.load()
 
-config.set_main_option("sqlalchemy.url", DB_URL)
+config.set_main_option("sqlalchemy.url", app_config.db.url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
