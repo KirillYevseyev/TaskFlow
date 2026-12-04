@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlmodel import Session, select
-from ..models.user import UserModel, CreateUserModel, UpdateUserModel
+from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
 from ..core.security import get_password_hash
 from ..database.engine import get_session
 
@@ -8,7 +8,7 @@ from ..database.engine import get_session
 router = APIRouter()
 
 
-@router.get("/{user_id}", response_model=UserModel)
+@router.get("/{user_id}", response_model=UserReadModel)
 def get_user(user_id: str, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     result = session.exec(query).first()
@@ -19,7 +19,7 @@ def get_user(user_id: str, session: Session = Depends(get_session)):
     return result
 
 
-@router.post("/", response_model=UserModel)
+@router.post("/", response_model=UserReadModel)
 def create_user(payload: CreateUserModel, session: Session = Depends(get_session)):
     user_data = payload.model_dump()
     user_data["hashed_password"] = get_password_hash(user_data["password"])
@@ -32,7 +32,7 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
     return obj
 
 
-@router.patch("/{user_id}", response_model=UserModel)
+@router.patch("/{user_id}", response_model=UserReadModel)
 def update_user(user_id: str, payload: UpdateUserModel, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()

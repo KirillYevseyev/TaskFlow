@@ -40,3 +40,11 @@ class CreateUserModel(SQLModel):
 class UpdateUserModel(SQLModel):
     password: str | None = None
     full_name: str | None = None
+
+
+class UserReadModel(SQLModel):
+    email: str
+    username: str
+    full_name: str | None
+    is_active: bool
+    created_at: datetime
