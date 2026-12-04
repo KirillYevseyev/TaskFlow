@@ -1,4 +1,5 @@
 import uuid
+from uuid import UUID
 from datetime import datetime
 from sqlmodel import SQLModel, Field, DateTime, AutoString
 from pydantic import EmailStr
@@ -43,6 +44,7 @@ class UpdateUserModel(SQLModel):
 
 
 class UserReadModel(SQLModel):
+    id: UUID
     email: str
     username: str
     full_name: str | None
