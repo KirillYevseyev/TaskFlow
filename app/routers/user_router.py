@@ -27,6 +27,11 @@ def get_all_users(limit: int | None = None, session: Session = Depends(get_sessi
     query = select(UserModel).order_by(UserModel.created_at)
 
     if limit:
+        if limit <= 0:
+            raise HTTPException(
+                status.HTTP_416_RANGE_NOT_SATISFIABLE, 
+                detail="Limit parameter can not be zero or negative"
+            )
         query = query.limit(limit)
 
     results = session.exec(query).all()
