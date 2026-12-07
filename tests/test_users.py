@@ -114,8 +114,12 @@ def test_get_user(client, users):
     assert data == user
 
 
-def test_get_all_users(client, users):
-    response = client.request("GET", "/api/v1/users")
+@pytest.mark.parametrize(
+        "limit",
+        [3, 5, 10]
+)
+def test_get_all_users(client, users, limit):
+    response = client.request("GET", f"/api/v1/users/?limit={limit}")
 
     assert response.status_code == status.HTTP_200_OK
 
@@ -123,6 +127,16 @@ def test_get_all_users(client, users):
 
     assert len(data) != 0
     assert users == [UserReadModel(**d) for d in data]
+
+
+@pytest.mark.parametrize(
+        "limit",
+        [0, -1, None, "", "asdf"]
+)
+def test_get_all_users_with_invalid_limit(client, users, limit):
+    response = client.request("GET", f"/api/v1/users/?limit={limit}")
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_get_unexisting_user(client, users):
@@ -155,7 +169,7 @@ def test_delete_unexisting_user(client, users):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_update_user(client, users, update_user_payload):
+def test_update_user(client, users, session, update_user_payload):
     user_id = users[0].id
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
     assert response.status_code == status.HTTP_200_OK
@@ -163,6 +177,13 @@ def test_update_user(client, users, update_user_payload):
     data = response.json()
     assert data["full_name"] == update_user_payload["full_name"]
     assert "password" not in data
+
+    db_user = session.exec(
+        select(UserModel).where(UserModel.id == user_id)
+    ).first()
+
+    assert db_user is not None
+    assert verify_password(update_user_payload["password"], db_user.hashed_password)
 
 
 @pytest.mark.parametrize(
