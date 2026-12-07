@@ -50,13 +50,13 @@ def client(session) -> Iterator[TestClient]:
 def users(session) -> List[UserReadModel]:
     users = [
         UserModel(
-            email="tester@test@com",
+            email="tester@test.com",
             username="tester",
             hashed_password=get_password_hash("t3sT3R"),
             full_name="Dev Tester"
         ),
         UserModel(
-            email="admin@test@com",
+            email="admin@test.com",
             username="admin",
             hashed_password=get_password_hash("4dM1N+"),
             full_name="Dev Admin"
