@@ -17,8 +17,15 @@ class DatabaseConfig(ConfigBase):
     echo_enabled: bool
 
 
+class TestConfig(ConfigBase):
+    model_config = SettingsConfigDict(env_prefix="TEST_")
+
+    db_url: str
+
+
 class Config(BaseSettings):
     db: DatabaseConfig = Field(default_factory=DatabaseConfig)
+    test: TestConfig = Field(default_factory=TestConfig)
 
     @classmethod
     def load(cls) -> "Config":

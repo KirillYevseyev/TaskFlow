@@ -1,0 +1,98 @@
+import pytest
+from typing import Iterator, List
+from fastapi.testclient import TestClient
+from sqlmodel import SQLModel, create_engine, Session
+from sqlalchemy.pool import StaticPool
+
+from ..app.main import app
+from ..app.models.user import UserModel, CreateUserModel, UserReadModel
+from ..app.database.engine import get_session
+from ..app.core.config import Config
+from ..app.core.security import get_password_hash
+
+
+config = Config.load()
+
+
+@pytest.fixture
+def session() -> Iterator[Session]:
+    engine = create_engine(
+        config.test.db_url,
+        connect_args={
+            "check_same_thread": False
+        },
+        poolclass=StaticPool
+    )
+
+    SQLModel.metadata.create_all(engine)
+
+    with Session(engine) as session:
+        yield session
+
+    SQLModel.metadata.drop_all(engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def client(session) -> Iterator[TestClient]:
+    def override_get_session():
+        yield session
+
+    app.dependency_overrides[get_session] = override_get_session
+    
+    with TestClient(app) as client:
+        yield client
+
+    app.dependency_overrides.pop(get_session, None)
+
+
+@pytest.fixture
+def users(session) -> List[UserReadModel]:
+    users = [
+        UserModel(
+            email="tester@test@com",
+            username="tester",
+            hashed_password=get_password_hash("t3sT3R"),
+            full_name="Dev Tester"
+        ),
+        UserModel(
+            email="admin@test@com",
+            username="admin",
+            hashed_password=get_password_hash("4dM1N+"),
+            full_name="Dev Admin"
+        ),
+        UserModel(
+            email="user@test.com",
+            username="user",
+            hashed_password=get_password_hash("us3R+-"),
+            full_name="Dev User"
+        )
+    ]
+
+    session.add_all(users)
+    session.commit()
+
+    for user in users:
+        session.refresh(user)
+
+    return [UserReadModel.model_validate(user) for user in users]
+
+
+@pytest.fixture
+def create_user_payload():
+    payload = {
+        "email": "new_user@test.com",
+        "username": "new_user",
+        "password": "password",
+        "full_name": "New User"
+    }
+    return payload
+
+
+@pytest.fixture
+def update_user_payload():
+    payload = {
+        "full_name": "New FullName",
+        "password": "newpassword"
+    }
+    return payload

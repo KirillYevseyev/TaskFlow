@@ -9,3 +9,5 @@ email-validator
 passlib
 bcrypt
 pydantic[email]
+pytest
+httpx
