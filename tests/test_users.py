@@ -1,12 +1,10 @@
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 from sqlmodel import select
 from uuid import UUID
 
-from ..app.main import app
-from ..app.models.user import UserModel, UserReadModel, CreateUserModel
-from ..app.core.security import get_password_hash, verify_password
+from ..app.models.user import UserModel, UserReadModel
+from ..app.core.security import verify_password
 from ..tests.utils.test_utils import generate_unexisting_uuid
 
 
@@ -139,7 +137,7 @@ def test_get_all_users_with_invalid_limit(client, users, limit):
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_get_unexisting_user(client, users):
+def test_get_nonexistent_user(client, users):
     user_id = generate_unexisting_uuid(
         [user.id for user in users]
     )
@@ -161,7 +159,7 @@ def test_delete_user(client, users, session):
     assert data is None
     
 
-def test_delete_unexisting_user(client, users):
+def test_delete_nonexistent_user(client, users):
     user_id = generate_unexisting_uuid(
         [user.id for user in users]
     )
@@ -197,7 +195,7 @@ def test_update_user_with_invalid_password(client, users, update_user_payload, p
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_update_unexesting_user(client, users, update_user_payload):
+def test_update_nonexistent_user(client, users, update_user_payload):
     user_id = generate_unexisting_uuid(
         [user.id for user in users]
     )
