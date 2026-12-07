@@ -34,8 +34,8 @@ def session() -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(session) -> Iterator[TestClient]:
-    def override_get_session():
+def client(session: Session) -> Iterator[TestClient]:
+    def override_get_session() -> Iterator[Session]:
         yield session
 
     app.dependency_overrides[get_session] = override_get_session
