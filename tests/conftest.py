@@ -26,11 +26,12 @@ def session() -> Iterator[Session]:
 
     SQLModel.metadata.create_all(engine)
 
-    with Session(engine) as session:
-        yield session
-
-    SQLModel.metadata.drop_all(engine)
-    engine.dispose()
+    try:
+        with Session(engine) as session:
+            yield session
+    finally:
+        SQLModel.metadata.drop_all(engine)
+        engine.dispose()
 
 
 @pytest.fixture
@@ -39,11 +40,12 @@ def client(session: Session) -> Iterator[TestClient]:
         yield session
 
     app.dependency_overrides[get_session] = override_get_session
-    
-    with TestClient(app) as client:
-        yield client
 
-    app.dependency_overrides.pop(get_session, None)
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.pop(get_session, None)
 
 
 @pytest.fixture
