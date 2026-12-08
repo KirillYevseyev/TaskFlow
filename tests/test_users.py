@@ -176,21 +176,28 @@ def test_delete_nonexistent_user(client, users):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_update_user(client, users, session, update_user_payload):
+def test_update_user(client, users, session, update_user_payload, user_passwords):
     user_id = users[0].id
+
+    old_user_data = session.exec(
+            select(UserModel).where(UserModel.id == user_id)
+        ).first().model_dump()
+
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
     assert response.status_code == status.HTTP_200_OK
     
     data = response.json()
     assert data["full_name"] == update_user_payload["full_name"]
     assert "password" not in data
+    assert "hashed_password" not in data
 
-    db_user = session.exec(
+    new_user_data = session.exec(
         select(UserModel).where(UserModel.id == user_id)
     ).first()
 
-    assert db_user is not None
-    assert verify_password(update_user_payload["password"], db_user.hashed_password)
+    assert new_user_data is not None
+    assert verify_password(update_user_payload["password"], new_user_data.hashed_password)
+    assert not verify_password(user_passwords[new_user_data.username], new_user_data.hashed_password)
 
 
 @pytest.mark.parametrize(

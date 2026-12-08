@@ -1,4 +1,5 @@
 import pytest
+import secrets
 from typing import Iterator, List
 from fastapi.testclient import TestClient
 from sqlmodel import SQLModel, create_engine, Session
@@ -49,24 +50,33 @@ def client(session: Session) -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def users(session) -> List[UserReadModel]:
+def user_passwords() -> dict[str, str]:
+    return {
+        "tester": secrets.token_urlsafe(16),
+        "admin": secrets.token_urlsafe(16),
+        "user": secrets.token_urlsafe(16)
+    }
+
+
+@pytest.fixture
+def users(session, user_passwords) -> List[UserReadModel]:
     users = [
         UserModel(
             email="tester@test.com",
             username="tester",
-            hashed_password=get_password_hash("t3sT3R"),
+            hashed_password=get_password_hash(user_passwords["tester"]),
             full_name="Dev Tester"
         ),
         UserModel(
             email="admin@test.com",
             username="admin",
-            hashed_password=get_password_hash("4dM1N+"),
+            hashed_password=get_password_hash(user_passwords["admin"]),
             full_name="Dev Admin"
         ),
         UserModel(
             email="user@test.com",
             username="user",
-            hashed_password=get_password_hash("us3R+-"),
+            hashed_password=get_password_hash(user_passwords["user"]),
             full_name="Dev User"
         )
     ]
