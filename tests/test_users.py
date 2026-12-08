@@ -112,19 +112,28 @@ def test_get_user(client, users):
     assert data == user
 
 
+def test_get_all_users(client, users):
+    response = client.request("GET", f"/api/v1/users")
+
+    assert response.status_code == status.HTTP_200_OK
+
+    data = response.json()
+
+    assert [UserReadModel(**d) for d in data] == users
+
+
 @pytest.mark.parametrize(
         "limit",
-        [3, 5, 10]
+        [1, 2, 3, 5, 10]
 )
-def test_get_all_users(client, users, limit):
+def test_get_all_users_with_limit(client, users, limit):
     response = client.request("GET", f"/api/v1/users/?limit={limit}")
 
     assert response.status_code == status.HTTP_200_OK
 
     data = response.json()
 
-    assert len(data) != 0
-    assert users == [UserReadModel(**d) for d in data]
+    assert len(data) == min(limit, len(users))
 
 
 @pytest.mark.parametrize(
