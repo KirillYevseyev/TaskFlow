@@ -5,25 +5,30 @@ POST http://localhost:8000/api/v1/users/
 Content-Type: application/json
 
 {
-    "email": "john_doe@test.com",
-    "username": "john_doe",
-    "password": "johnny",
-    "full_name": "John Doe"
+    "email": "notnewunknown@tester.ru",
+    "username": "notnewnoname",
+    "password": "developer",
+    "full_name": "New Unknown Tester"
 }
 
 
 ###
-GET http://localhost:8000/api/v1/users/1dcc4505-21be-47fb-adaa-e0838a81a6ef
+GET http://localhost:8000/api/v1/users/fa50e48c-101e-4524-a280-e77421463b71
 
 
 ###
-PUT http://localhost:8000/api/v1/users/ab0d5745-edee-4779-aebb-5f91586f0cf8
+GET http://localhost:8000/api/v1/users/?limit=3
+
+
+###
+PATCH http://localhost:8000/api/v1/users/fa50e48c-101e-4524-a280-e77421463b71
 Content-Type: application/json
 
 {
-    "full_name": "Kevin E"
+    "full_name": "No Name User",
+    "password": "qwerty"
 }
 
 
 ###
-DELETE http://localhost:8000/api/v1/users/3b507bc9-4e77-4dae-9a75-8fd538e682c0
+DELETE http://localhost:8000/api/v1/users/84ca1aa0-15ad-43e4-8c6b-739f8b7aaba0

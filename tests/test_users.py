@@ -102,13 +102,10 @@ def test_create_user_with_taken_email(client, users, new_email):
 
 def test_get_user(client, users):
     user = users[0]
-
     response = client.request("GET", f"/api/v1/users/{user.id}")
-
     assert response.status_code == status.HTTP_200_OK
     
     data = UserReadModel(**response.json())
-
     assert data == user
 
 
