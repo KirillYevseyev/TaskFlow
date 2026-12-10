@@ -25,7 +25,6 @@ class TestConfig(ConfigBase):
 
 class Config(BaseSettings):
     db: DatabaseConfig = Field(default_factory=DatabaseConfig)
-    test: TestConfig = Field(default_factory=TestConfig)
 
     @classmethod
     def load(cls) -> "Config":
