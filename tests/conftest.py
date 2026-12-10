@@ -3,35 +3,45 @@ import secrets
 from typing import Iterator, List
 from fastapi.testclient import TestClient
 from sqlmodel import SQLModel, create_engine, Session
+from sqlalchemy.engine import make_url
 from sqlalchemy.pool import StaticPool
 
 from ..app.main import app
 from ..app.models.user import UserModel, CreateUserModel, UserReadModel
 from ..app.database.engine import get_session
-from ..app.core.config import Config
+from ..app.core.config import TestConfig
 from ..app.core.security import get_password_hash
 
 
-config = Config.load()
+config = TestConfig()
+
+db_backend_name = make_url(config.db_url).get_backend_name()
 
 
 @pytest.fixture
 def session() -> Iterator[Session]:
-    engine = create_engine(
-        config.test.db_url,
-        connect_args={
-            "check_same_thread": False
-        },
-        poolclass=StaticPool
-    )
-
-    SQLModel.metadata.create_all(engine)
+    if db_backend_name == "sqlite":        
+        engine = create_engine(
+            config.db_url,
+            connect_args={
+                "check_same_thread": False
+            },
+            poolclass=StaticPool
+            )
+        SQLModel.metadata.create_all(engine)
+    elif db_backend_name in ["postgresql"]:
+        engine = create_engine(
+            config.db_url
+        )
+    else:
+        raise ValueError("Unsupported SQL backend")
 
     try:
         with Session(engine) as session:
             yield session
     finally:
-        SQLModel.metadata.drop_all(engine)
+        if db_backend_name == "sqlite":
+            SQLModel.metadata.drop_all(engine)
         engine.dispose()
 
 
