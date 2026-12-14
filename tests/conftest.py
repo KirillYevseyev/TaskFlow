@@ -5,12 +5,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import SQLModel, create_engine, Session
 from sqlalchemy.engine import make_url
 from sqlalchemy.pool import StaticPool
-
-from ..app.main import app
-from ..app.models.user import UserModel, CreateUserModel, UserReadModel
-from ..app.database.engine import get_session
-from ..app.core.config import TestConfig
-from ..app.core.security import get_password_hash
+from app.main import app
+from app.models.user import UserModel, CreateUserModel, UserReadModel
+from app.database.engine import get_session
+from app.core.config import TestConfig
+from app.core.security import get_password_hash
 
 
 config = TestConfig()

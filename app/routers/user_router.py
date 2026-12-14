@@ -3,9 +3,9 @@ from typing import List
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from sqlmodel import Session, select
 from sqlalchemy.exc import IntegrityError
-from ..models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
-from ..core.security import get_password_hash
-from ..database.engine import get_session
+from app.models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
+from app.core.security import get_password_hash
+from app.database.engine import get_session
 
 
 router = APIRouter()

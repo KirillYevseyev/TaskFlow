@@ -3,9 +3,9 @@ from fastapi import status
 from sqlmodel import select
 from uuid import UUID
 
-from ..app.models.user import UserModel, UserReadModel
-from ..app.core.security import verify_password
-from ..tests.utils.test_utils import generate_unexisting_uuid
+from app.models.user import UserModel, UserReadModel
+from app.core.security import verify_password
+from tests.utils.test_utils import generate_unexisting_uuid
 
 
 def test_create_user(client, session):
