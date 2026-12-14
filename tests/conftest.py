@@ -44,7 +44,9 @@ def session(request) -> Iterator[Session]:
 
     try:
         with Session(engine) as session:
-            yield session
+            session.exec(delete(UserModel))
+            session.commit()
+            yield session            
     finally:
         if db_backend_name == "sqlite":
             SQLModel.metadata.drop_all(engine)
