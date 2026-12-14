@@ -25,24 +25,24 @@ db_backend_name = make_url(config.db_url).get_backend_name()
 
 @pytest.fixture
 def session(request) -> Iterator[Session]:
-    if db_backend_name == "sqlite":        
-        engine = create_engine(
-            config.db_url,
-            connect_args={
-                "check_same_thread": False
-            },
-            poolclass=StaticPool
-            )
-        SQLModel.metadata.create_all(engine)
-    elif db_backend_name == "postgresql":
-        engine = create_engine(
-            config.db_url
-        )
-        request.getfixturevalue("apply_migrations")
-    else:
-        raise ValueError("Unsupported SQL backend")
-
     try:
+        if db_backend_name == "sqlite":        
+            engine = create_engine(
+                config.db_url,
+                connect_args={
+                    "check_same_thread": False
+                },
+                poolclass=StaticPool
+                )
+            SQLModel.metadata.create_all(engine)
+        elif db_backend_name == "postgresql":
+            engine = create_engine(
+                config.db_url
+            )
+            request.getfixturevalue("apply_migrations")
+        else:
+            raise ValueError("Unsupported SQL backend")
+    
         with Session(engine) as session:
             try:
                 session.exec(delete(UserModel))
