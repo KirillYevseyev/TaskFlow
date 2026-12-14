@@ -25,8 +25,6 @@ db_backend_name = make_url(config.db_url).get_backend_name()
 
 @pytest.fixture
 def session(request) -> Iterator[Session]:
-    engine = None
-
     try:
         if db_backend_name == "sqlite":        
             engine = create_engine(
