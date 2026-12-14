@@ -44,16 +44,17 @@ def session(request) -> Iterator[Session]:
 
     try:
         with Session(engine) as session:
-            session.exec(delete(UserModel))
-            session.commit()
-            yield session            
+            try:
+                session.exec(delete(UserModel))
+                session.commit()
+                yield session
+            finally:
+                session.rollback()
+                session.exec(delete(UserModel))
+                session.commit()                
     finally:
         if db_backend_name == "sqlite":
             SQLModel.metadata.drop_all(engine)
-        else:            
-            session.exec(delete(UserModel))
-            session.commit()
-            
         engine.dispose()
 
 
