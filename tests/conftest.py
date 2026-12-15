@@ -94,12 +94,10 @@ def client(session: Session) -> Iterator[TestClient]:
 
 @pytest.fixture
 def user_passwords() -> dict[str, str]:
-    # BUG: так как здесь пользователь записывается в БД непосредственно, 
-    # то пароль не проходит валидацию
     return {
-        "tester": secrets.token_urlsafe(16),
-        "admin": secrets.token_urlsafe(16),
-        "user": secrets.token_urlsafe(16)
+        "tester": secrets.token_urlsafe(16)[:16],
+        "admin": secrets.token_urlsafe(16)[:16],
+        "user": secrets.token_urlsafe(16)[:16]
     }
 
 

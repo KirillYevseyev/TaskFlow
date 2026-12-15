@@ -1,3 +1,4 @@
+import pytest
 from fastapi import status
 
 
@@ -19,6 +20,7 @@ def test_auth_with_correct_user_data(client, users, user_passwords):
 
     response_data = response.json()
 
+    assert response_data == {"message": "Login successful"}
     assert "password" not in response_data
     assert "hashed_password" not in response_data
 
@@ -54,9 +56,10 @@ def test_auth_with_wrong_password(client, users, unexistent_password):
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
-def test_auth_with_null_username(client):
+@pytest.mark.parametrize("username", ["", " ", "      ", None])
+def test_auth_with_empty_username(client, username):
     payload = {
-        "username": None,
+        "username": username,
         "password": "password"
     }
 
@@ -69,10 +72,11 @@ def test_auth_with_null_username(client):
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_auth_with_null_password(client):
+@pytest.mark.parametrize("password", ["", " ", None])
+def test_auth_with_empty_password(client, password):
     payload = {
         "username": "username",
-        "password": None
+        "password": password
     }
 
     response = client.request(
