@@ -94,6 +94,8 @@ def client(session: Session) -> Iterator[TestClient]:
 
 @pytest.fixture
 def user_passwords() -> dict[str, str]:
+    # BUG: так как здесь пользователь записывается в БД непосредственно, 
+    # то пароль не проходит валидацию
     return {
         "tester": secrets.token_urlsafe(16),
         "admin": secrets.token_urlsafe(16),
@@ -151,3 +153,13 @@ def update_user_payload():
         "password": "newpassword"
     }
     return payload
+
+
+@pytest.fixture(scope="session")
+def unexistent_username():
+    return "unexistent_user"
+
+
+@pytest.fixture(scope="session")
+def unexistent_password():
+    return "unexistent"
