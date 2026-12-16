@@ -2,9 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.models.user import UserModel
-from app.models.auth import LoginRequest, LoginResponse
+from app.models.auth import LoginRequest, LoginResponse, AccessRole, TokenType
 from app.database.engine import get_session
 from app.core.security import verify_password
+from app.core.jwt import create_access_token
 
 
 router = APIRouter()
@@ -23,4 +24,11 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
     if not verify_password(user_data["password"], obj.hashed_password):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Incorrect password")
 
-    return LoginResponse(message="Login successful")
+    access_token = create_access_token(obj.username, AccessRole.USER)
+
+    response = LoginResponse(
+        access_token=access_token,
+        token_type=TokenType.ACCESS
+    )
+
+    return response

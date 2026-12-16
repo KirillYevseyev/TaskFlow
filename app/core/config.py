@@ -23,6 +23,14 @@ class TestConfig(ConfigBase):
     db_url: str
 
 
+class JWTConfig(ConfigBase):
+    model_config = SettingsConfigDict(env_prefix="JWT_")
+
+    secret_key: str
+    algorithm: str
+    access_token_expire_minutes: int
+
+
 class Config(BaseSettings):
     db: DatabaseConfig = Field(default_factory=DatabaseConfig)
 
