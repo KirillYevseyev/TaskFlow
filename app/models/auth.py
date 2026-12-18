@@ -3,6 +3,7 @@ from enum import StrEnum
 from uuid import UUID
 from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
+from fastapi import HTTPException, status
 
 
 class TokenType(StrEnum):
@@ -39,3 +40,11 @@ class JWTPayload(BaseModel):
     role: AccessRole = Field(default=AccessRole.USER)
     iat: datetime
     exp: datetime
+
+
+def unauthorized_exception(detail: str | None = "Invalid token") -> HTTPException:
+    return HTTPException(
+        status.HTTP_401_UNAUTHORIZED,
+        detail,
+        {"WWW-Authenticate": "Bearer"}
+    )
