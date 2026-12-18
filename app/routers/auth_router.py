@@ -21,21 +21,15 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
     query = select(UserModel).where(UserModel.username == user_data["username"])
     obj = session.exec(query).first()
 
-    if obj is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    if obj is None or not verify_password(user_data["password"], obj.hashed_password):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
 
-    if not verify_password(user_data["password"], obj.hashed_password):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Incorrect password")
-
-    try:
-        access_token = create_access_token(
-            obj.username, 
-            AccessRole.USER,
-            jwt_config.access_token_expire_minutes,
-            jwt_config.algorithm
-        )
-    except:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Incorrect token data")
+    access_token = create_access_token(
+        obj.id, 
+        AccessRole.USER,
+        jwt_config.access_token_expire_minutes,
+        jwt_config.algorithm
+    )
 
     response = LoginResponse(
         access_token=access_token,
