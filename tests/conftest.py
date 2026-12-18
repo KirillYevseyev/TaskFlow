@@ -16,11 +16,15 @@ from app.models.user import UserModel, CreateUserModel, UserReadModel
 from app.database.engine import get_session
 from app.core.config import TestConfig
 from app.core.security import get_password_hash
+from tests.test_dependencies import router as dependencies_router
+
 
 
 config = TestConfig()
 
 db_backend_name = make_url(config.db_url).get_backend_name()
+
+app.include_router(dependencies_router)
 
 
 @pytest.fixture
