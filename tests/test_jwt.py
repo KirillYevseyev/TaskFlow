@@ -1,5 +1,6 @@
 import pytest
 import jwt
+from datetime import datetime, timezone
 from uuid import uuid4, UUID
 from unittest.mock import ANY
 
@@ -38,6 +39,8 @@ def test_jwt_decode(user_id: UUID, role: AccessRole):
         jwt_config.algorithm
     )
 
+    token_creation_time = datetime.now(tz=timezone.utc)
+
     data = jwt.decode(
         access_token, 
         jwt_config.secret_key,
@@ -50,6 +53,10 @@ def test_jwt_decode(user_id: UUID, role: AccessRole):
         "iat": ANY,
         "exp": ANY      
     }
+
+
+    assert data["exp"] > data["iat"]
+    assert data["iat"] <= token_creation_time.timestamp()
 
 
 def test_expired_token():
