@@ -1,0 +1,68 @@
+import pytest
+import jwt
+from uuid import uuid4, UUID
+from unittest.mock import ANY
+
+from app.core.jwt import create_access_token
+from app.models.auth import AccessRole
+from app.core.config import JWTConfig
+
+
+jwt_config = JWTConfig()
+
+
+def test_jwt_return_type():
+    access_token = create_access_token(
+        uuid4(), 
+        AccessRole.USER, 
+        jwt_config.access_token_expire_minutes, 
+        jwt_config.algorithm
+    )
+    
+    assert isinstance(access_token, str)
+
+
+@pytest.mark.parametrize(
+        "user_id, role",
+        [
+            (uuid4(), AccessRole.USER),
+            (uuid4(), AccessRole.ADMIN),
+            (uuid4(), AccessRole.MANAGER)
+        ]
+)
+def test_jwt_decode(user_id: UUID, role: AccessRole):
+    access_token = create_access_token(
+        user_id, 
+        role, 
+        jwt_config.access_token_expire_minutes, 
+        jwt_config.algorithm
+    )
+
+    data = jwt.decode(
+        access_token, 
+        jwt_config.secret_key,
+        algorithms=[jwt_config.algorithm]
+    )
+
+    assert data == {
+        "sub": str(user_id),
+        "role": role,
+        "iat": ANY,
+        "exp": ANY      
+    }
+
+
+def test_expired_token():
+    access_token = create_access_token(
+        uuid4(), 
+        AccessRole.USER,
+        -5,
+        jwt_config.algorithm
+    )
+
+    with pytest.raises(jwt.ExpiredSignatureError):
+        jwt.decode(
+            access_token,
+            jwt_config.secret_key,
+            algorithms=[jwt_config.algorithm]
+        )
