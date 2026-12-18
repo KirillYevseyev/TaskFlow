@@ -6,8 +6,9 @@ from sqlmodel import Session, select
 
 from app.database.engine import get_session
 from app.models.user import UserModel
-from app.models.auth import JWTPayload, unauthorized_exception
+from app.models.auth import JWTPayload
 from app.core.config import JWTConfig
+from app.core.exceptions import unauthorized_exception
 
 
 jwt_config = JWTConfig()
