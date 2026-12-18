@@ -20,7 +20,6 @@ def get_current_user(
         session: Session = Depends(get_session), 
         credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)
 ) -> UserModel:
-    print(credentials)
     if credentials is None:
         raise unauthorized_exception()
 
