@@ -9,13 +9,13 @@ from app.models.auth import AccessRole
 config = JWTConfig()
 
 
-def create_access_token(user_id: UUID, role: AccessRole) -> str:
+def create_access_token(user_id: UUID, role: AccessRole, expire_minutes: int, algorithm: str) -> str:
     timestamp = datetime.now(tz=timezone.utc)
     payload = {
-        "sub": user_id,
+        "sub": str(user_id),
         "role": role,
         "iat": timestamp,
-        "exp": timestamp + timedelta(minutes=config.access_token_expire_minutes)
+        "exp": timestamp + timedelta(minutes=expire_minutes)
     }
-    token = jwt.encode(payload, config.secret_key, algorithm=config.algorithm)
+    token = jwt.encode(payload, config.secret_key, algorithm=algorithm)
     return token
