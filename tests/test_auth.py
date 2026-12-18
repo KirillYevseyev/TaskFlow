@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import ANY
 from fastapi import status
 
 
@@ -20,7 +21,10 @@ def test_auth_with_correct_user_data(client, users, user_passwords):
 
     response_data = response.json()
 
-    assert response_data == {"message": "Login successful"}
+    assert response_data == {
+        "access_token": ANY,
+        "token_type": ANY
+    }
     assert "password" not in response_data
     assert "hashed_password" not in response_data
 
