@@ -22,7 +22,7 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
     obj = session.exec(query).first()
 
     if obj is None or not verify_password(user_data["password"], obj.hashed_password):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")   
 
     access_token = create_access_token(
         obj.id, 
