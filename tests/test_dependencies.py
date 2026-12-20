@@ -15,7 +15,7 @@ router = APIRouter()
 
 
 @router.get("/test-current-user", response_model=dict)
-def сurrent_user_endpoint(current_user: UserModel = Depends(get_current_user)):
+def current_user_endpoint(current_user: UserModel = Depends(get_current_user)):
     return {
         "id": str(current_user.id),
         "username": current_user.username
