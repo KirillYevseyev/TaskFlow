@@ -1,5 +1,5 @@
 from typing import Any
-from enum import StrEnum
+from enum import Enum, StrEnum
 from uuid import UUID
 from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
@@ -28,7 +28,7 @@ class LoginResponse(BaseModel):
     token_type: TokenType    
 
 
-class AccessRole(StrEnum):
+class AccessRole(str, Enum):
     ADMIN = "admin"
     MANAGER = "manager"
     USER = "user"

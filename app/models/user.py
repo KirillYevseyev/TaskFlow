@@ -2,8 +2,10 @@ import uuid
 from uuid import UUID
 from datetime import datetime
 from sqlmodel import SQLModel, Field, DateTime, AutoString
+from sqlalchemy import Column, Enum
 from pydantic import EmailStr
 from ..core.datetime_utils import get_utc_now
+from ..models.auth import AccessRole
 
 
 class UserModel(SQLModel, table=True):
@@ -31,6 +33,21 @@ class UserModel(SQLModel, table=True):
         sa_type=DateTime(timezone=True),
         nullable=False
     )
+    # access_role: AccessRole = Field(default=AccessRole.USER)
+    access_role: AccessRole = Field(
+    default=AccessRole.USER,
+    sa_column=Column(
+        Enum(
+            AccessRole,
+            name="access_role",
+            values_callable=lambda enum_cls: [
+                member.value for member in enum_cls
+            ]
+        ),
+        nullable=False,
+        server_default=AccessRole.USER.value
+    )
+)
 
 
 class CreateUserModel(SQLModel):
