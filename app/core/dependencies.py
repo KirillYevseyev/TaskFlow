@@ -1,12 +1,12 @@
 import jwt
 from pydantic import ValidationError
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlmodel import Session, select
 
 from app.database.engine import get_session
 from app.models.user import UserModel
-from app.models.auth import JWTPayload
+from app.models.auth import JWTPayload, AccessRole
 from app.core.config import JWTConfig
 from app.core.exceptions import unauthorized_exception
 
@@ -45,3 +45,17 @@ def get_current_user(
         raise unauthorized_exception("Invalid authentication credentials")
 
     return user
+
+
+def require_role(
+        role: AccessRole, 
+        current_user: UserModel = Depends(get_current_user)
+):
+    if role not in AccessRole:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions"
+        )
+    
+    return current_user
+    

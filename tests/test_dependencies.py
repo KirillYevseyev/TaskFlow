@@ -1,9 +1,9 @@
 import pytest
 import secrets
 from uuid import uuid4
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
 
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, require_role
 from app.models.user import UserModel
 from app.models.auth import AccessRole
 from app.core.jwt import create_access_token
@@ -20,6 +20,18 @@ def current_user_endpoint(current_user: UserModel = Depends(get_current_user)):
         "id": str(current_user.id),
         "username": current_user.username
     }
+
+
+@router.get("/test-admin", response_model=dict, status_code=status.HTTP_200_OK)
+def admin_endpoint(user_role: AccessRole = Depends(require_role)):
+    if user_role == AccessRole.ADMIN:
+        return {"message": "Admin access granted"}
+
+    raise HTTPException(
+        status.HTTP_403_FORBIDDEN, 
+        detail="Access denied"
+    )
+
 
 
 def test_get_current_user(client, users):
@@ -130,3 +142,7 @@ def test_get_current_user_with_nonexistent_id(client, users):
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response.json()["detail"] == "Invalid authentication credentials"
     assert response.headers["www-authenticate"] == "Bearer"
+
+
+# def test_admin_endpoint(client):
+#     response = client.request("GET", "/test-admin")
