@@ -113,7 +113,8 @@ def users(session, user_passwords) -> List[UserReadModel]:
             email="tester@test.com",
             username="tester",
             hashed_password=get_password_hash(user_passwords["tester"]),
-            full_name="Dev Tester"
+            full_name="Dev Tester",
+            access_role=AccessRole.MANAGER
         ),
         UserModel(
             email="admin@test.com",
@@ -127,7 +128,7 @@ def users(session, user_passwords) -> List[UserReadModel]:
             username="user",
             hashed_password=get_password_hash(user_passwords["user"]),
             full_name="Dev User",
-            access_role=AccessRole.MANAGER
+            access_role=AccessRole.USER
         )
     ]
 

@@ -25,7 +25,7 @@ def current_user_endpoint(current_user: UserModel = Depends(get_current_user)):
 
 @router.get("/test-admin", response_model=dict, status_code=status.HTTP_200_OK)
 def admin_endpoint(
-    current_user: UserModel = Depends(require_role(AccessRole.ADMIN))
+    current_user: UserModel = Depends(require_role(AccessRole.ADMIN, AccessRole.MANAGER))
 ):
     return {"message": "Admin access granted"} 
 
@@ -140,14 +140,18 @@ def test_get_current_user_with_nonexistent_id(client, users):
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-def test_admin_endpoint(client, users, session):
+@pytest.mark.parametrize(
+    "username",
+    ("admin", "tester")
+)
+def test_admin_endpoint(client, users, session, username):
     admin = session.exec(
         select(UserModel)
-        .where(UserModel.username == "admin")
+        .where(UserModel.username == username)
     ).first()
 
     assert admin is not None
-    assert admin.access_role == AccessRole.ADMIN
+    assert admin.access_role in (AccessRole.ADMIN, AccessRole.MANAGER)
 
     access_token = create_access_token(
         admin.id,
@@ -165,11 +169,7 @@ def test_admin_endpoint(client, users, session):
     assert response.status_code == status.HTTP_200_OK
 
 
-@pytest.mark.parametrize(
-    "username",
-    ("user", "tester")
-)
-def test_admin_endpoint_with_user_role(client, users, session, username):
+def test_admin_endpoint_with_user_role(client, users, session):
     user = session.exec(
         select(UserModel)
         .where(UserModel.username == "user")
