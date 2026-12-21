@@ -1,10 +1,9 @@
 import pytest
 import secrets
 from uuid import uuid4
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import status
 from sqlmodel import select
 
-from app.core.dependencies import get_current_user, require_role
 from app.models.user import UserModel
 from app.models.auth import AccessRole
 from app.core.jwt import create_access_token
@@ -12,22 +11,6 @@ from app.core.config import JWTConfig
 
 
 jwt_config = JWTConfig()
-router = APIRouter()
-
-
-@router.get("/test-current-user", response_model=dict)
-def current_user_endpoint(current_user: UserModel = Depends(get_current_user)):
-    return {
-        "id": str(current_user.id),
-        "username": current_user.username
-    }
-
-
-@router.get("/test-admin", response_model=dict, status_code=status.HTTP_200_OK)
-def admin_endpoint(
-    current_user: UserModel = Depends(require_role(AccessRole.ADMIN, AccessRole.MANAGER))
-):
-    return {"message": "Admin access granted"} 
 
 
 def test_get_current_user(client, users):
@@ -144,7 +127,7 @@ def test_get_current_user_with_nonexistent_id(client, users):
     "username",
     ("admin", "tester")
 )
-def test_admin_endpoint(client, users, session, username):
+def test_management_endpoint(client, users, session, username):
     admin = session.exec(
         select(UserModel)
         .where(UserModel.username == username)
@@ -176,7 +159,7 @@ def test_admin_endpoint_with_user_role(client, users, session):
     ).first()
 
     assert user is not None
-    assert user.access_role != AccessRole.ADMIN
+    assert user.access_role == AccessRole.USER
 
     access_token = create_access_token(
         user.id,
