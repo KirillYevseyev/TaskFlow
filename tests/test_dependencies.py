@@ -231,3 +231,34 @@ def test_deleted_user_authorization(client, users, session):
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response.json()["detail"] == "Invalid authentication credentials"
+
+
+def test_change_user_role_authorization(client, users, session):
+    user = session.exec(
+        select(UserModel)
+        .where(UserModel.username == "admin")
+    ).first()
+
+    assert user is not None
+
+    access_token = create_access_token(
+        user.id,
+        user.access_role,
+        jwt_config.access_token_expire_minutes,
+        jwt_config.algorithm
+    )
+
+    user.access_role = AccessRole.USER
+
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    response = client.request(
+        "GET",
+        "/test-admin",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.json()["detail"] == "Not enough permissions"
