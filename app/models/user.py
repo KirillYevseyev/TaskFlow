@@ -69,3 +69,4 @@ class UserReadModel(SQLModel):
     full_name: str | None
     is_active: bool
     created_at: datetime
+    access_role: AccessRole
