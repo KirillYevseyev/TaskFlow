@@ -238,3 +238,33 @@ def test_create_user_with_management_access_role(client, session, create_user_pa
 
     assert user is not None
     assert user.access_role == AccessRole.USER
+
+
+@pytest.mark.parametrize("access_role", (AccessRole.ADMIN, AccessRole.MANAGER))
+def test_update_user_with_management_access_role(client, users, session, 
+                                                 update_user_payload, access_role):
+    user = next(u for u in users if u.username == "user")
+
+    assert user is not None
+        
+    update_user_payload["access_role"] = access_role
+
+    response = client.request(
+        "PATCH",
+        f"/api/v1/users/{user.id}",
+        json=update_user_payload
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+
+    user_data = response.json()
+
+    assert user_data["access_role"] == AccessRole.USER.value
+
+    user = session.exec(
+        select(UserModel)
+        .where(UserModel.username == "user")
+    ).first()
+
+    assert user is not None
+    assert user.access_role == AccessRole.USER
