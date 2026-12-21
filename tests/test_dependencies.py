@@ -2,6 +2,7 @@ import pytest
 import secrets
 from uuid import uuid4
 from fastapi import APIRouter, Depends, status, HTTPException
+from sqlmodel import select
 
 from app.core.dependencies import get_current_user, require_role
 from app.models.user import UserModel
@@ -23,15 +24,10 @@ def current_user_endpoint(current_user: UserModel = Depends(get_current_user)):
 
 
 @router.get("/test-admin", response_model=dict, status_code=status.HTTP_200_OK)
-def admin_endpoint(user_role: AccessRole = Depends(require_role)):
-    if user_role == AccessRole.ADMIN:
-        return {"message": "Admin access granted"}
-
-    raise HTTPException(
-        status.HTTP_403_FORBIDDEN, 
-        detail="Access denied"
-    )
-
+def admin_endpoint(
+    current_user: UserModel = Depends(require_role(AccessRole.ADMIN))
+):
+    return {"message": "Admin access granted"} 
 
 
 def test_get_current_user(client, users):
@@ -144,5 +140,83 @@ def test_get_current_user_with_nonexistent_id(client, users):
     assert response.headers["www-authenticate"] == "Bearer"
 
 
-# def test_admin_endpoint(client):
-#     response = client.request("GET", "/test-admin")
+def test_admin_endpoint(client, users, session):
+    admin = session.exec(
+        select(UserModel)
+        .where(UserModel.username == "admin")
+    ).first()
+
+    assert admin is not None
+    assert admin.access_role == AccessRole.ADMIN
+
+    access_token = create_access_token(
+        admin.id,
+        admin.access_role,
+        jwt_config.access_token_expire_minutes,
+        jwt_config.algorithm
+    )
+
+    response = client.request(
+        "GET", 
+        "/test-admin",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.parametrize(
+    "username",
+    ("user", "tester")
+)
+def test_admin_endpoint_with_user_role(client, users, session, username):
+    user = session.exec(
+        select(UserModel)
+        .where(UserModel.username == "user")
+    ).first()
+
+    assert user is not None
+    assert user.access_role != AccessRole.ADMIN
+
+    access_token = create_access_token(
+        user.id,
+        user.access_role,
+        jwt_config.access_token_expire_minutes,
+        jwt_config.algorithm
+    )
+
+    response = client.request(
+        "GET", 
+        "/test-admin",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.json()["detail"] == "Not enough permissions"
+
+
+def test_admin_endpoint_without_jwt_token(client, users):
+    response = client.request("GET", "/test-admin")
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["detail"] == "Invalid token"
+
+
+def test_admin_endpoint_with_expired_jwt_token(client, users):
+    user = users[0]
+    
+    access_token = create_access_token(
+        user.id,
+        user.access_role,
+        -5,
+        jwt_config.algorithm
+    )
+
+    response = client.request(
+        "GET", 
+        "/test-admin",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["detail"] == "Invalid token"

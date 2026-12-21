@@ -13,6 +13,7 @@ from alembic.config import Config as AlembiConfig
 
 from app.main import app
 from app.models.user import UserModel, CreateUserModel, UserReadModel
+from app.models.auth import AccessRole
 from app.database.engine import get_session
 from app.core.config import TestConfig
 from app.core.security import get_password_hash
@@ -118,13 +119,15 @@ def users(session, user_passwords) -> List[UserReadModel]:
             email="admin@test.com",
             username="admin",
             hashed_password=get_password_hash(user_passwords["admin"]),
-            full_name="Dev Admin"
+            full_name="Dev Admin",
+            access_role=AccessRole.ADMIN
         ),
         UserModel(
             email="user@test.com",
             username="user",
             hashed_password=get_password_hash(user_passwords["user"]),
-            full_name="Dev User"
+            full_name="Dev User",
+            access_role=AccessRole.MANAGER
         )
     ]
 
