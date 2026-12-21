@@ -203,3 +203,31 @@ def test_admin_endpoint_with_expired_jwt_token(client, users):
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response.json()["detail"] == "Invalid token"
+
+
+def test_deleted_user_authorization(client, users, session):
+    user = session.exec(
+        select(UserModel)
+        .where(UserModel.username == "user")
+    ).first()
+
+    assert user is not None
+    
+    access_token = create_access_token(
+        user.id,
+        user.access_role,
+        jwt_config.access_token_expire_minutes,
+        jwt_config.algorithm
+    )
+
+    session.delete(user)
+    session.commit()
+
+    response = client.request(
+        "GET",
+        "/test-current-user",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["detail"] == "Invalid authentication credentials"
