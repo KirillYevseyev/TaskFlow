@@ -1,11 +1,12 @@
 import pytest
 from fastapi import status
 from sqlmodel import select
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.models.user import UserModel, UserReadModel
 from app.core.security import verify_password
 from tests.utils.test_utils import generate_unexisting_uuid
+from app.models.auth import AccessRole
 
 
 def test_create_user(client, session):
@@ -27,6 +28,7 @@ def test_create_user(client, session):
     assert data["full_name"] == payload["full_name"]
     assert "password" not in data
     assert "hashed_password" not in data
+    assert data["access_role"] == AccessRole.USER.value
 
     query = select(UserModel).where(UserModel.id == UUID(data["id"]))
     user = session.exec(query).first()
@@ -36,6 +38,7 @@ def test_create_user(client, session):
     assert user.username == payload["username"]
     assert user.full_name == payload["full_name"]
     assert verify_password(payload["password"], user.hashed_password)
+    assert user.access_role == AccessRole.USER
 
 
 @pytest.mark.parametrize(
@@ -214,3 +217,24 @@ def test_update_nonexistent_user(client, users, update_user_payload):
     )
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.parametrize("access_role", (AccessRole.ADMIN, AccessRole.MANAGER))
+def test_create_user_with_management_access_role(client, session, create_user_payload, access_role):
+    create_user_payload["access_role"] = access_role
+
+    response = client.request("POST", "/api/v1/users", json=create_user_payload)
+
+    assert response.status_code == status.HTTP_201_CREATED
+
+    user_data = response.json()
+
+    assert user_data["access_role"] == AccessRole.USER.value
+
+    user = session.exec(
+        select(UserModel)
+        .where(UserModel.id == user_data["id"])
+    ).first()
+
+    assert user is not None
+    assert user.access_role == AccessRole.USER
