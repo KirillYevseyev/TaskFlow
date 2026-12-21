@@ -47,18 +47,15 @@ def get_current_user(
     return user
 
 
-def require_role(*allowed_roles: AccessRole):
-    if allowed_roles is None:
+def require_role(*allowed_roles: tuple[AccessRole]):
+    for role in allowed_roles:
+        if not isinstance(role, AccessRole):
+            raise ValueError("Allowed role should be AccessRole enum")
+
+    if len(allowed_roles) == 0:
         raise ValueError("Allowed roles can not be empty")
 
     def check_role(current_user: UserModel = Depends(get_current_user)):    
-        for role in allowed_roles:
-            if role not in AccessRole:
-                raise HTTPException(
-                    status.HTTP_403_FORBIDDEN,
-                    detail="Not enough permissions"
-                )
-
         if current_user.access_role in allowed_roles:
             return current_user
 
