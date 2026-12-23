@@ -36,6 +36,6 @@ class AccessRole(str, Enum):
 
 class JWTPayload(BaseModel):
     sub: UUID
-    role: AccessRole = Field(default=AccessRole.USER)
+    role: AccessRole | None = Field(default=AccessRole.USER)
     iat: datetime
     exp: datetime
