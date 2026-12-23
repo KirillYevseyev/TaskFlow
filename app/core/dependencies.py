@@ -7,18 +7,21 @@ from sqlmodel import Session, select
 from app.database.engine import get_session
 from app.models.user import UserModel
 from app.models.auth import JWTPayload, AccessRole
-from app.core.config import JWTConfig
+from app.core.config import get_config, JWTConfig
 from app.core.exceptions import unauthorized_exception
 
-
-jwt_config = JWTConfig()
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
+def get_jwt_config():
+    return get_config().jwt
+
+
 def get_current_user(
         session: Session = Depends(get_session), 
-        credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)
+        credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+        jwt_config: JWTConfig = Depends(get_jwt_config)
 ) -> UserModel:
     if credentials is None:
         raise unauthorized_exception()
@@ -47,7 +50,7 @@ def get_current_user(
     return user
 
 
-def require_role(*allowed_roles: tuple[AccessRole]):
+def require_role(*allowed_roles: AccessRole):
     for role in allowed_roles:
         if not isinstance(role, AccessRole):
             raise ValueError("Allowed role should be AccessRole enum")

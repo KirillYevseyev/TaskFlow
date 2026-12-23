@@ -14,16 +14,15 @@ from alembic.config import Config as AlembiConfig
 from app.main import app
 from app.models.user import UserModel, CreateUserModel, UserReadModel
 from app.models.auth import AccessRole
+from app.core.dependencies import get_jwt_config
 from app.database.engine import get_session
-from app.core.config import TestConfig
+from app.core.config import get_test_config
 from app.core.security import get_password_hash
 from tests.test_routes import router as test_router
 
 
-
-config = TestConfig()
-
-db_backend_name = make_url(config.db_url).get_backend_name()
+config = get_test_config()
+db_backend_name = config.db.url.get_backend_name()
 
 app.include_router(test_router)
 
@@ -35,7 +34,7 @@ def session(request) -> Iterator[Session]:
     try:
         if db_backend_name == "sqlite":        
             engine = create_engine(
-                config.db_url,
+                config.db.url,
                 connect_args={
                     "check_same_thread": False
                 },
@@ -44,7 +43,7 @@ def session(request) -> Iterator[Session]:
             SQLModel.metadata.create_all(engine)
         elif db_backend_name == "postgresql":
             engine = create_engine(
-                config.db_url
+                config.db.url
             )
             request.getfixturevalue("apply_migrations")
         else:
@@ -89,6 +88,7 @@ def client(session: Session) -> Iterator[TestClient]:
         yield session
 
     app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[get_jwt_config] = lambda: get_test_config().jwt
 
     try:
         with TestClient(app) as client:

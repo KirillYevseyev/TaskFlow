@@ -1,10 +1,9 @@
 from sqlmodel import Session, create_engine
 from typing import Iterator
-from ..core.config import Config
+from ..core.config import get_config
 
 
-config = Config.load()
-
+config = get_config()
 engine = create_engine(config.db.url, echo=config.db.echo_enabled)
 
 

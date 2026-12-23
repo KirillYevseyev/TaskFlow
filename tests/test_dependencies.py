@@ -7,10 +7,10 @@ from sqlmodel import select
 from app.models.user import UserModel
 from app.models.auth import AccessRole
 from app.core.jwt import create_access_token
-from app.core.config import JWTConfig
+from app.core.config import get_test_config
 
 
-jwt_config = JWTConfig()
+jwt_config = get_test_config().jwt
 
 
 def test_get_current_user(client, users):
@@ -20,7 +20,8 @@ def test_get_current_user(client, users):
         user.id,
         AccessRole.USER,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -62,7 +63,8 @@ def test_get_current_user_with_expired_token(client, users):
         user.id,
         AccessRole.USER,
         -5,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -90,7 +92,8 @@ def test_get_current_user_with_invalid_payload(client, user_id, access_role):
         user_id,
         access_role,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -109,7 +112,8 @@ def test_get_current_user_with_nonexistent_id(client, users):
         uuid4(),
         AccessRole.USER,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -140,7 +144,8 @@ def test_management_endpoint(client, users, session, username):
         admin.id,
         admin.access_role,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -165,7 +170,8 @@ def test_admin_endpoint_with_user_role(client, users, session):
         user.id,
         user.access_role,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -192,7 +198,8 @@ def test_admin_endpoint_with_expired_jwt_token(client, users):
         user.id,
         user.access_role,
         -5,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = client.request(
@@ -217,7 +224,8 @@ def test_deleted_user_authorization(client, users, session):
         user.id,
         user.access_role,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     session.delete(user)
@@ -245,7 +253,8 @@ def test_change_user_role_authorization(client, users, session):
         user.id,
         user.access_role,
         jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     user.access_role = AccessRole.USER

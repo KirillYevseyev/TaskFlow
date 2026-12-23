@@ -6,10 +6,10 @@ from app.models.auth import LoginRequest, LoginResponse, AccessRole, TokenType
 from app.database.engine import get_session
 from app.core.security import verify_password
 from app.core.jwt import create_access_token
-from app.core.config import JWTConfig
+from app.core.config import get_config
 
 
-jwt_config = JWTConfig()
+jwt_config = get_config().jwt
 
 router = APIRouter()
 
@@ -27,8 +27,9 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
     access_token = create_access_token(
         obj.id, 
         AccessRole.USER,
-        jwt_config.access_token_expire_minutes,
-        jwt_config.algorithm
+        jwt_config.access_token_expire_minutes,        
+        jwt_config.algorithm,
+        jwt_config.secret_key
     )
 
     response = LoginResponse(
