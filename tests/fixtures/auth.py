@@ -2,7 +2,7 @@ import pytest
 from uuid import uuid4
 from typing import Any
 
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 from app.core.config import get_test_config
 
 

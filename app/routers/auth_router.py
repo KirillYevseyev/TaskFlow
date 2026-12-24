@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.models.user import UserModel
-from app.models.auth import LoginRequest, LoginResponse, AccessRole, TokenType
+from app.models.auth import LoginRequest, LoginResponse
+from app.models.enums import AccessRole, TokenType
 from app.database.engine import get_session
 from app.core.security import verify_password
 from app.core.jwt import create_access_token

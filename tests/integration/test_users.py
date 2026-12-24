@@ -3,10 +3,11 @@ from fastapi import status
 from sqlmodel import select
 from uuid import UUID, uuid4
 
-from app.models.user import UserModel, UserReadModel
+from app.models.user import UserModel
+from app.schemas.user import UserReadModel
 from app.core.security import verify_password
 from tests.helpers.user_utils import generate_unexisting_uuid
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 
 
 def test_create_user(client, session, create_user_payload):

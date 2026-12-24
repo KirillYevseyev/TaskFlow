@@ -2,7 +2,7 @@ import jwt
 from uuid import UUID
 from datetime import datetime, timezone, timedelta
 
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 
 
 def create_access_token(

@@ -5,7 +5,7 @@ from uuid import uuid4, UUID
 from datetime import datetime, timezone
 
 from app.core.jwt import create_access_token
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 from app.core.config import get_test_config
 
 

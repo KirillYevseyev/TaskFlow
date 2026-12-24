@@ -5,7 +5,7 @@ from fastapi import status
 from sqlmodel import select
 
 from app.models.user import UserModel
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 from app.core.jwt import create_access_token
 from app.core.config import get_test_config
 from tests.helpers.user_utils import generate_unexisting_uuid

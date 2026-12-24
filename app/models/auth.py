@@ -4,10 +4,7 @@ from uuid import UUID
 from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
 
-
-class TokenType(StrEnum):
-    ACCESS = "access"
-    REFRESH = "refresh"
+from app.models.enums import TokenType, AccessRole
 
 
 class LoginRequest(BaseModel):
@@ -23,15 +20,8 @@ class LoginRequest(BaseModel):
 
 
 class LoginResponse(BaseModel):
-    # message: str
     access_token: str
     token_type: TokenType    
-
-
-class AccessRole(str, Enum):
-    ADMIN = "admin"
-    MANAGER = "manager"
-    USER = "user"
 
 
 class JWTPayload(BaseModel):

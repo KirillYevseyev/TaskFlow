@@ -3,7 +3,8 @@ from typing import List
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from sqlmodel import Session, select
 from sqlalchemy.exc import IntegrityError
-from app.models.user import UserModel, CreateUserModel, UpdateUserModel, UserReadModel
+from app.models.user import UserModel
+from app.schemas.user import CreateUserModel, UpdateUserModel, UserReadModel
 from app.core.security import get_password_hash
 from app.database.engine import get_session
 

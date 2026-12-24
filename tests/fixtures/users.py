@@ -2,8 +2,9 @@ import pytest
 import secrets
 from typing import List
 
-from app.models.user import UserModel, UserReadModel
-from app.models.auth import AccessRole
+from app.models.user import UserModel
+from app.models.enums import AccessRole
+from app.schemas.user import UserReadModel
 from app.core.security import get_password_hash
 
 

@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi import APIRouter, Depends, status
 
 from app.models.user import UserModel
-from app.models.auth import AccessRole
+from app.models.enums import AccessRole
 from app.core.dependencies import get_current_user, require_role
 
 
