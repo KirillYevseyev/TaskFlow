@@ -51,7 +51,7 @@ def users(session, user_passwords) -> List[UserReadModel]:
     return [UserReadModel.model_validate(user) for user in users]
 
 
-@pytest.fixture
+@pytest.fixture(scope="function")
 def create_user_payload():
     payload = {
         "email": "new_user@test.com",

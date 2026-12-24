@@ -95,3 +95,4 @@ def client(session: Session) -> Iterator[TestClient]:
             yield client
     finally:
         app.dependency_overrides.pop(get_session, None)
+        app.dependency_overrides.pop(get_jwt_config, None)

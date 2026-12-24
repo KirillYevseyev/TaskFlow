@@ -12,36 +12,24 @@ from app.core.config import get_test_config
 jwt_config = get_test_config().jwt
 
 
-def test_jwt_return_type():
-    access_token = create_access_token(
-        uuid4(), 
-        AccessRole.USER, 
-        jwt_config.access_token_expire_minutes, 
-        jwt_config.algorithm,
-        jwt_config.secret_key
-    )
+def test_jwt_return_type(access_token_kwargs):
+    access_token = create_access_token(**access_token_kwargs)
     
     assert isinstance(access_token, str)
 
 
 @pytest.mark.parametrize(
-    "user_id, role",
-    [
-        (uuid4(), AccessRole.USER),
-        (uuid4(), AccessRole.ADMIN),
-        (uuid4(), AccessRole.MANAGER)
-    ]
+        "role",
+        [
+            AccessRole.USER,
+            AccessRole.ADMIN,
+            AccessRole.MANAGER
+        ]
 )
-def test_jwt_decode(user_id: UUID, role: AccessRole):
-    access_token = create_access_token(
-        user_id, 
-        role, 
-        jwt_config.access_token_expire_minutes, 
-        jwt_config.algorithm,
-        jwt_config.secret_key
-    )
-
+def test_jwt_decode(role: AccessRole, access_token_kwargs: dict):
     token_creation_time = datetime.now(tz=timezone.utc)
+    access_token_kwargs["role"] = role
+    access_token = create_access_token(**access_token_kwargs)
 
     data = jwt.decode(
         access_token, 
@@ -50,25 +38,18 @@ def test_jwt_decode(user_id: UUID, role: AccessRole):
     )
 
     assert data == {
-        "sub": str(user_id),
+        "sub": str(access_token_kwargs["user_id"]),
         "role": role,
         "iat": ANY,
         "exp": ANY      
     }
-
-
     assert data["exp"] > data["iat"]
-    assert data["iat"] <= token_creation_time.timestamp()
+    assert data["iat"] >= int(token_creation_time.timestamp())
 
 
-def test_expired_token():
-    access_token = create_access_token(
-        uuid4(), 
-        AccessRole.USER,
-        -5,
-        jwt_config.algorithm,
-        jwt_config.secret_key
-    )
+def test_expired_token(access_token_kwargs):
+    access_token_kwargs["expire_minutes"] = -5
+    access_token = create_access_token(**access_token_kwargs)
 
     with pytest.raises(jwt.ExpiredSignatureError):
         jwt.decode(

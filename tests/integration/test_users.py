@@ -9,13 +9,8 @@ from tests.helpers.user_utils import generate_unexisting_uuid
 from app.models.auth import AccessRole
 
 
-def test_create_user(client, session):
-    payload = {
-        "email": "tester@test.com",
-        "username": "tester",
-        "password": "t3sT3R",
-        "full_name": "Dev Tester"
-    }
+def test_create_user(client, session, create_user_payload):
+    payload = create_user_payload
 
     response = client.request("POST", "/api/v1/users", json=payload)
 
@@ -48,6 +43,7 @@ def test_create_user(client, session):
 def test_create_user_with_invalid_email(client, create_user_payload, email):
     create_user_payload["email"] = email
     response = client.request("POST", "/api/v1/users/", json=create_user_payload)
+    
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
@@ -58,6 +54,7 @@ def test_create_user_with_invalid_email(client, create_user_payload, email):
 def test_create_user_with_invalid_password(client, create_user_payload, password):
     create_user_payload["password"] = password
     response = client.request("POST", "/api/v1/users/", json=create_user_payload)
+    
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
@@ -74,41 +71,39 @@ def test_create_user_with_null_required_field(client, create_user_payload, repla
         create_user_payload[k] = v
 
     response = client.request("POST", "/api/v1/users/", json=create_user_payload)
+    
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-@pytest.mark.parametrize("new_user_name", ["user", "tester", "admin"])
-def test_create_user_with_taken_username(client, users, new_user_name):
-    payload = {
-        "email": "new_user@test.com",
-        "username": new_user_name,
-        "password": "password",
-        "full_name": "New User"
-    }
+@pytest.mark.parametrize("new_username", ["user", "tester", "admin"])
+def test_create_user_with_taken_username(client, users, new_username, create_user_payload):
+    create_user_payload["username"] = new_username
 
-    response = client.request("POST", "/api/v1/users/", json=payload)
+    response = client.request("POST", "/api/v1/users/", json=create_user_payload)
+    
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-@pytest.mark.parametrize("new_email", ["user@test.com", "tester@test.com", "admin@test.com"])
-def test_create_user_with_taken_email(client, users, new_email):
-    payload = {
-        "email": new_email,
-        "username": "new_user_name",
-        "password": "password",
-        "full_name": "New User"
-    }
+@pytest.mark.parametrize(
+        "new_email", 
+        ["user@test.com", "tester@test.com", "admin@test.com"]
+)
+def test_create_user_with_taken_email(client, users, new_email, create_user_payload):
+    create_user_payload["email"] = new_email
 
-    response = client.request("POST", "/api/v1/users/", json=payload)
+    response = client.request("POST", "/api/v1/users/", json=create_user_payload)
+    
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
 def test_get_user(client, users):
     user = users[0]
     response = client.request("GET", f"/api/v1/users/{user.id}")
+    
     assert response.status_code == status.HTTP_200_OK
     
     data = UserReadModel(**response.json())
+    
     assert data == user
 
 
@@ -159,6 +154,7 @@ def test_get_nonexistent_user(client, users):
 def test_delete_user(client, users, session):
     user = users[0]
     response = client.request("DELETE", f"/api/v1/users/{user.id}")
+    
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
     data = session.exec(
@@ -173,20 +169,19 @@ def test_delete_nonexistent_user(client, users):
         [user.id for user in users]
     )
     response = client.request("DELETE", f"/api/v1/users/{user_id}")
+    
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 def test_update_user(client, users, session, update_user_payload, user_passwords):
     user_id = users[0].id
 
-    old_user_data = session.exec(
-            select(UserModel).where(UserModel.id == user_id)
-        ).first().model_dump()
-
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
+    
     assert response.status_code == status.HTTP_200_OK
     
     data = response.json()
+    
     assert data["full_name"] == update_user_payload["full_name"]
     assert "password" not in data
     assert "hashed_password" not in data
@@ -208,6 +203,7 @@ def test_update_user_with_invalid_password(client, users, update_user_payload, p
     user_id = users[0].id
     update_user_payload["password"] = password
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
+    
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
@@ -216,6 +212,7 @@ def test_update_nonexistent_user(client, users, update_user_payload):
         [user.id for user in users]
     )
     response = client.request("PATCH", f"/api/v1/users/{user_id}", json=update_user_payload)
+    
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
