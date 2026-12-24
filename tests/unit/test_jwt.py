@@ -1,8 +1,8 @@
 import pytest
 import jwt
-from datetime import datetime, timezone
-from uuid import uuid4, UUID
 from unittest.mock import ANY
+from uuid import uuid4, UUID
+from datetime import datetime, timezone
 
 from app.core.jwt import create_access_token
 from app.models.auth import AccessRole
@@ -25,12 +25,12 @@ def test_jwt_return_type():
 
 
 @pytest.mark.parametrize(
-        "user_id, role",
-        [
-            (uuid4(), AccessRole.USER),
-            (uuid4(), AccessRole.ADMIN),
-            (uuid4(), AccessRole.MANAGER)
-        ]
+    "user_id, role",
+    [
+        (uuid4(), AccessRole.USER),
+        (uuid4(), AccessRole.ADMIN),
+        (uuid4(), AccessRole.MANAGER)
+    ]
 )
 def test_jwt_decode(user_id: UUID, role: AccessRole):
     access_token = create_access_token(

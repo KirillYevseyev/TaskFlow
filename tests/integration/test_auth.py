@@ -1,6 +1,6 @@
 import pytest
-from unittest.mock import ANY
 from fastapi import status
+from unittest.mock import ANY
 
 
 def test_auth_with_correct_user_data(client, users, user_passwords):

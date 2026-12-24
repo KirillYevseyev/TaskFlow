@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from app.models.user import UserModel, UserReadModel
 from app.core.security import verify_password
-from tests.utils.test_utils import generate_unexisting_uuid
+from tests.helpers.user_utils import generate_unexisting_uuid
 from app.models.auth import AccessRole
 
 
