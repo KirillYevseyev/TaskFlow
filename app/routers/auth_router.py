@@ -7,16 +7,19 @@ from app.models.enums import AccessRole, TokenType
 from app.database.engine import get_session
 from app.core.security import verify_password
 from app.core.jwt import create_access_token
-from app.core.config import get_config
+from app.core.dependencies import get_jwt_config
+from app.core.config import JWTConfig
 
-
-jwt_config = get_config().jwt
 
 router = APIRouter()
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(payload: LoginRequest, session: Session = Depends(get_session)):
+def login(
+    payload: LoginRequest, 
+    session: Session = Depends(get_session),
+    jwt_config: JWTConfig = Depends(get_jwt_config)
+):
     user_data = payload.model_dump()
 
     query = select(UserModel).where(UserModel.username == user_data["username"])
@@ -27,7 +30,7 @@ def login(payload: LoginRequest, session: Session = Depends(get_session)):
 
     access_token = create_access_token(
         obj.id, 
-        AccessRole.USER,
+        obj.access_role,
         jwt_config.access_token_expire_minutes,        
         jwt_config.algorithm,
         jwt_config.secret_key
