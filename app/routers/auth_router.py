@@ -38,7 +38,7 @@ def login(
 
     response = LoginResponse(
         access_token=access_token,
-        token_type=TokenType.ACCESS
+        token_type=TokenType.BEARER
     )
 
     return response

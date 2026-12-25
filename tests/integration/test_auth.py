@@ -2,6 +2,8 @@ import pytest
 from fastapi import status
 from unittest.mock import ANY
 
+from app.models.enums import TokenType
+
 
 def test_auth_with_correct_user_data(client, users, user_passwords):
     user = users[0]
@@ -23,7 +25,7 @@ def test_auth_with_correct_user_data(client, users, user_passwords):
 
     assert response_data == {
         "access_token": ANY,
-        "token_type": ANY
+        "token_type": TokenType.BEARER
     }
     assert "password" not in response_data
     assert "hashed_password" not in response_data

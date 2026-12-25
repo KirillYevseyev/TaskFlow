@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 class TokenType(StrEnum):
-    ACCESS = "access"
+    BEARER = "bearer"
     REFRESH = "refresh"
 
 
