@@ -8,12 +8,13 @@ from app.schemas.user import UserReadModel
 from app.core.security import get_password_hash
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def user_passwords() -> dict[str, str]:
     return {
         "tester": secrets.token_urlsafe(16)[:16],
         "admin": secrets.token_urlsafe(16)[:16],
-        "user": secrets.token_urlsafe(16)[:16]
+        "user": secrets.token_urlsafe(16)[:16],
+        "app_admin": secrets.token_urlsafe(16)[:16]
     }
 
 
@@ -50,6 +51,11 @@ def users(session, user_passwords) -> List[UserReadModel]:
         session.refresh(user)
 
     return [UserReadModel.model_validate(user) for user in users]
+
+
+@pytest.fixture
+def admin(users):
+    return next(u for u in users if u.username == "admin")
 
 
 @pytest.fixture(scope="function")
