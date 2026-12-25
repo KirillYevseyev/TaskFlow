@@ -4,16 +4,25 @@ from fastapi import APIRouter, HTTPException, status, Depends, Query
 from sqlmodel import Session, select
 from sqlalchemy.exc import IntegrityError
 from app.models.user import UserModel
+from app.models.enums import AccessRole
 from app.schemas.user import CreateUserModel, UpdateUserModel, UserReadModel
 from app.core.security import get_password_hash
 from app.database.engine import get_session
+from app.core.dependencies import get_current_user, require_role
 
 
 router = APIRouter()
 
 
 @router.get("/{user_id}", response_model=UserReadModel)
-def get_user(user_id: UUID, session: Session = Depends(get_session)):
+def get_user(
+    user_id: UUID, 
+    session: Session = Depends(get_session),
+    current_user: UserModel = Depends(get_current_user)
+):
+    if current_user.access_role == AccessRole.USER and current_user.id != user_id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
+    
     query = select(UserModel).where(UserModel.id == user_id)
     result = session.exec(query).first()
 
@@ -24,7 +33,11 @@ def get_user(user_id: UUID, session: Session = Depends(get_session)):
 
 
 @router.get("/", response_model=List[UserReadModel])
-def get_all_users(limit: int | None = Query(default=None, gt=0), session: Session = Depends(get_session)):
+def get_all_users(
+    limit: int | None = Query(default=None, gt=0), 
+    session: Session = Depends(get_session),
+    current_user: UserModel = Depends(require_role(AccessRole.ADMIN, AccessRole.MANAGER))
+):
     query = select(UserModel).order_by(UserModel.created_at)
 
     if limit:        
@@ -53,7 +66,14 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
 
 
 @router.patch("/{user_id}", response_model=UserReadModel)
-def update_user(user_id: UUID, payload: UpdateUserModel, session: Session = Depends(get_session)):
+def update_user(
+    user_id: UUID, payload: UpdateUserModel, 
+    session: Session = Depends(get_session),
+    current_user: UserModel = Depends(require_role(AccessRole.USER, AccessRole.ADMIN))
+):
+    if current_user.id != user_id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
+
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()
 
@@ -78,7 +98,14 @@ def update_user(user_id: UUID, payload: UpdateUserModel, session: Session = Depe
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: UUID, session: Session = Depends(get_session)):
+def delete_user(
+    user_id: UUID, 
+    session: Session = Depends(get_session),
+    current_user: UserModel = Depends(require_role(AccessRole.USER, AccessRole.ADMIN))
+):
+    if current_user.id != user_id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
+    
     query = select(UserModel).where(UserModel.id == user_id)
     obj = session.exec(query).first()
 
