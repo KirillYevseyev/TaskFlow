@@ -1,7 +1,8 @@
+from typing import Literal
 from functools import lru_cache
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field
+from pydantic import Field, field_validator
 from sqlalchemy import URL
 
 
@@ -16,7 +17,7 @@ class DatabaseConfig(BaseSettings):
     name: str
     host: str = Field(default="localhost")
     port: int = Field(default=5432)
-    echo_enabled: bool = Field(default=True)
+    echo_enabled: bool = Field(default=False)
 
     @property
     def url(self) -> URL:
@@ -37,8 +38,19 @@ class JWTConfig(BaseSettings):
     )
 
     secret_key: str
-    algorithm: str
-    access_token_expire_minutes: int
+    algorithm: Literal["HS256"]
+    access_token_expire_minutes: int = Field(gt=0)
+
+    @field_validator("secret_key")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Secret key can not be empty")
+
+        if len(value.encode("utf-8")) < 32:
+            raise ValueError("Secret key must be at least 32 bytes long")
+    
+        return value
 
 
 class Config:
