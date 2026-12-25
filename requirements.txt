@@ -4,10 +4,10 @@ sqlmodel
 psycopg[binary]
 alembic
 pydantic-settings
+pwdlib[argon2]
 pyjwt
 email-validator
-passlib
-bcrypt
 pydantic[email]
 pytest
 httpx
+alembic-postgresql-enum

@@ -1,3 +1,4 @@
+import alembic_postgresql_enum
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
@@ -7,25 +8,26 @@ from sqlmodel import SQLModel
 from alembic import context
 from app.models.user import UserModel
 
-from app.core.config import Config as AppConfig, DatabaseConfig, TestConfig
+from app.core.config import get_config, get_test_config
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-# app_config = AppConfig.load()
-
 x_args = context.get_x_argument(as_dictionary=True)
 target = x_args.get("target")
 
 if target == "dev":
-    db_url = DatabaseConfig().url
+    db_url = get_config().db.url
 elif target == "test":
-    db_url = TestConfig().db_url
+    db_url = get_test_config().db.url
 else:
     raise ValueError("Specify database target: -x target=dev or -x target=test")
 
-config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url", 
+    db_url.render_as_string(False).replace("%", "%%")
+)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
