@@ -468,6 +468,10 @@ def test_update_another_user_as_non_admin(client, users, session, update_user_pa
         select(UserModel).where(UserModel.id == user.id)
     ).first()
 
+    assert new_user_data is not None
+    assert UserReadModel.model_validate(new_user_data) == user
+    assert verify_password(user_passwords[user.username], new_user_data.hashed_password)    
+
 
 @pytest.mark.parametrize(
         "password",
@@ -536,33 +540,3 @@ def test_create_user_with_management_access_role(client, session, create_user_pa
 
     assert user is not None
     assert user.access_role == AccessRole.USER
-
-
-# @pytest.mark.parametrize("access_role", (AccessRole.ADMIN, AccessRole.MANAGER))
-# def test_update_user_with_management_access_role(client, users, session, 
-#                                                  update_user_payload, access_role):
-#     user = next(u for u in users if u.username == "user")
-
-#     assert user is not None
-        
-#     update_user_payload["access_role"] = access_role
-
-#     response = client.request(
-#         "PATCH",
-#         f"/api/v1/users/{user.id}",
-#         json=update_user_payload
-#     )
-
-#     assert response.status_code == status.HTTP_200_OK
-
-#     user_data = response.json()
-
-#     assert user_data["access_role"] == AccessRole.USER.value
-
-#     user = session.exec(
-#         select(UserModel)
-#         .where(UserModel.username == "user")
-#     ).first()
-
-#     assert user is not None
-#     assert user.access_role == AccessRole.USER
