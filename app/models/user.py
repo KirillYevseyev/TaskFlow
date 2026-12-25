@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlmodel import SQLModel, Field, DateTime, AutoString
 from sqlalchemy import Column, Enum
 
-from ..core.datetime_utils import get_utc_now
+from app.core.datetime_utils import get_utc_now
 from app.models.enums import AccessRole
 
 
