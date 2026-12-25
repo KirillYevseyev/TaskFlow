@@ -20,7 +20,7 @@ def get_user(
     session: Session = Depends(get_session),
     current_user: UserModel = Depends(get_current_user)
 ):
-    if current_user.access_role == AccessRole.USER and current_user.id != user_id:
+    if current_user.access_role != AccessRole.ADMIN and current_user.id != user_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
     
     query = select(UserModel).where(UserModel.id == user_id)
@@ -36,7 +36,7 @@ def get_user(
 def get_all_users(
     limit: int | None = Query(default=None, gt=0), 
     session: Session = Depends(get_session),
-    current_user: UserModel = Depends(require_role(AccessRole.ADMIN, AccessRole.MANAGER))
+    current_user: UserModel = Depends(require_role(AccessRole.ADMIN))
 ):
     query = select(UserModel).order_by(UserModel.created_at)
 
@@ -69,9 +69,9 @@ def create_user(payload: CreateUserModel, session: Session = Depends(get_session
 def update_user(
     user_id: UUID, payload: UpdateUserModel, 
     session: Session = Depends(get_session),
-    current_user: UserModel = Depends(require_role(AccessRole.USER, AccessRole.ADMIN))
+    current_user: UserModel = Depends(get_current_user)
 ):
-    if current_user.id != user_id:
+    if current_user.access_role != AccessRole.ADMIN and current_user.id != user_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
 
     query = select(UserModel).where(UserModel.id == user_id)
@@ -101,9 +101,9 @@ def update_user(
 def delete_user(
     user_id: UUID, 
     session: Session = Depends(get_session),
-    current_user: UserModel = Depends(require_role(AccessRole.USER, AccessRole.ADMIN))
+    current_user: UserModel = Depends(get_current_user)
 ):
-    if current_user.id != user_id:
+    if current_user.access_role != AccessRole.ADMIN and current_user.id != user_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Permission denied")
     
     query = select(UserModel).where(UserModel.id == user_id)
