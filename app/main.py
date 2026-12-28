@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+from sqlalchemy.orm import configure_mappers
 
 from .routers.user_router import router as user_router
 from .routers.auth_router import router as auth_router
 
+
+configure_mappers()
 
 app = FastAPI(
     title="TaskFlow API",
